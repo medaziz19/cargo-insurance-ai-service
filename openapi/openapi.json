@@ -1,0 +1,578 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI Risk Prediction Service",
+    "description": "FastAPI service for cargo insurance risk prediction, Chronos forecasting, GARCH volatility and Monte Carlo analytics.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/predict-risk": {
+      "post": {
+        "summary": "Predict Risk",
+        "operationId": "predict_risk_predict_risk_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictRiskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictRiskResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/forecast-risk": {
+      "post": {
+        "summary": "Forecast Risk",
+        "operationId": "forecast_risk_forecast_risk_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRiskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastRiskResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ForecastRiskRequest": {
+        "properties": {
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region",
+            "default": "global"
+          },
+          "route_pattern": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastRoutePattern"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "horizon_days": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Horizon Days",
+            "default": 30
+          },
+          "forecast_type": {
+            "type": "string",
+            "enum": [
+              "regional",
+              "route",
+              "global"
+            ],
+            "title": "Forecast Type",
+            "default": "regional"
+          }
+        },
+        "type": "object",
+        "title": "ForecastRiskRequest"
+      },
+      "ForecastRiskResponse": {
+        "properties": {
+          "forecast_id": {
+            "type": "string",
+            "title": "Forecast Id"
+          },
+          "forecast_type": {
+            "type": "string",
+            "title": "Forecast Type"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "forecast": {
+            "$ref": "#/components/schemas/ForecastSeries"
+          },
+          "monte_carlo": {
+            "$ref": "#/components/schemas/MonteCarloMetrics"
+          },
+          "trend_direction": {
+            "type": "string",
+            "title": "Trend Direction"
+          },
+          "volatility_clustering": {
+            "type": "boolean",
+            "title": "Volatility Clustering"
+          },
+          "confidence_score": {
+            "type": "number",
+            "title": "Confidence Score"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "forecast_id",
+          "forecast_type",
+          "horizon_days",
+          "forecast",
+          "monte_carlo",
+          "trend_direction",
+          "volatility_clustering",
+          "confidence_score",
+          "timestamp"
+        ],
+        "title": "ForecastRiskResponse"
+      },
+      "ForecastRoutePattern": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "destination"
+        ],
+        "title": "ForecastRoutePattern"
+      },
+      "ForecastSeries": {
+        "properties": {
+          "dates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dates"
+          },
+          "mean": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Mean"
+          },
+          "lower_90": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Lower 90"
+          },
+          "upper_90": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Upper 90"
+          },
+          "volatility": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Volatility"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dates",
+          "mean",
+          "lower_90",
+          "upper_90",
+          "volatility"
+        ],
+        "title": "ForecastSeries"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "model_loaded": {
+            "type": "boolean",
+            "title": "Model Loaded"
+          },
+          "chronos_loaded": {
+            "type": "boolean",
+            "title": "Chronos Loaded"
+          },
+          "data_points": {
+            "type": "integer",
+            "title": "Data Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "model_loaded",
+          "chronos_loaded",
+          "data_points"
+        ],
+        "title": "HealthResponse"
+      },
+      "MonteCarloMetrics": {
+        "properties": {
+          "scenarios": {
+            "type": "integer",
+            "title": "Scenarios"
+          },
+          "var_90": {
+            "type": "number",
+            "title": "Var 90"
+          },
+          "var_95": {
+            "type": "number",
+            "title": "Var 95"
+          },
+          "var_99": {
+            "type": "number",
+            "title": "Var 99"
+          },
+          "expected_shortfall_95": {
+            "type": "number",
+            "title": "Expected Shortfall 95"
+          },
+          "extreme_probability": {
+            "type": "number",
+            "title": "Extreme Probability"
+          },
+          "percentiles": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Percentiles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenarios",
+          "var_90",
+          "var_95",
+          "var_99",
+          "expected_shortfall_95",
+          "extreme_probability",
+          "percentiles"
+        ],
+        "title": "MonteCarloMetrics"
+      },
+      "PredictRiskRequest": {
+        "properties": {
+          "cargo_value": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Cargo Value"
+          },
+          "transport_type": {
+            "type": "string",
+            "enum": [
+              "maritime",
+              "air",
+              "road",
+              "rail"
+            ],
+            "title": "Transport Type"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "origin_lat": {
+            "type": "number",
+            "title": "Origin Lat"
+          },
+          "origin_lon": {
+            "type": "number",
+            "title": "Origin Lon"
+          },
+          "destination_lat": {
+            "type": "number",
+            "title": "Destination Lat"
+          },
+          "destination_lon": {
+            "type": "number",
+            "title": "Destination Lon"
+          },
+          "departure_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Departure Date"
+          },
+          "arrival_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Arrival Date"
+          },
+          "hazardous_materials": {
+            "type": "boolean",
+            "title": "Hazardous Materials",
+            "default": false
+          },
+          "temperature_controlled": {
+            "type": "boolean",
+            "title": "Temperature Controlled",
+            "default": false
+          },
+          "include_geopolitical": {
+            "type": "boolean",
+            "title": "Include Geopolitical",
+            "default": true
+          },
+          "include_weather": {
+            "type": "boolean",
+            "title": "Include Weather",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "cargo_value",
+          "transport_type",
+          "origin",
+          "destination",
+          "origin_lat",
+          "origin_lon",
+          "destination_lat",
+          "destination_lon",
+          "departure_date",
+          "arrival_date"
+        ],
+        "title": "PredictRiskRequest"
+      },
+      "PredictRiskResponse": {
+        "properties": {
+          "risk_score": {
+            "type": "number",
+            "title": "Risk Score"
+          },
+          "risk_category": {
+            "type": "string",
+            "title": "Risk Category"
+          },
+          "predicted_incidents": {
+            "type": "number",
+            "title": "Predicted Incidents"
+          },
+          "confidence_score": {
+            "type": "number",
+            "title": "Confidence Score"
+          },
+          "risk_breakdown": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Risk Breakdown"
+          },
+          "realized_volatility": {
+            "type": "number",
+            "title": "Realized Volatility"
+          },
+          "forecast_volatility": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Forecast Volatility"
+          },
+          "monte_carlo": {
+            "$ref": "#/components/schemas/MonteCarloMetrics"
+          },
+          "premium": {
+            "$ref": "#/components/schemas/PremiumResponse"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "risk_score",
+          "risk_category",
+          "predicted_incidents",
+          "confidence_score",
+          "risk_breakdown",
+          "realized_volatility",
+          "forecast_volatility",
+          "monte_carlo",
+          "premium",
+          "timestamp"
+        ],
+        "title": "PredictRiskResponse"
+      },
+      "PremiumResponse": {
+        "properties": {
+          "base_premium": {
+            "type": "number",
+            "title": "Base Premium"
+          },
+          "risk_multiplier": {
+            "type": "number",
+            "title": "Risk Multiplier"
+          },
+          "total_premium": {
+            "type": "number",
+            "title": "Total Premium"
+          },
+          "deductibles": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Deductibles"
+          },
+          "coverage_options": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Coverage Options"
+          }
+        },
+        "type": "object",
+        "required": [
+          "base_premium",
+          "risk_multiplier",
+          "total_premium",
+          "deductibles",
+          "coverage_options"
+        ],
+        "title": "PremiumResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

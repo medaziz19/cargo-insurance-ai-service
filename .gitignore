@@ -1,0 +1,23 @@
+# Environment files (keep real API keys here, never commit)
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+.venv_py314_backup/
+
+# Python caches
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Local model artifacts
+*.pkl
+app/models/*.pkl
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

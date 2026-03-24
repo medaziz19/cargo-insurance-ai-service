@@ -8,7 +8,6 @@ class Settings(BaseSettings):
     jwt_secret: str = ""
     openweather_api_key: str = ""
     openrouteservice_api_key: str = ""
-    gdelt_api_key: str = ""
     model_path: str = "./app/models/risk_model.pkl"
     historical_data_path: str = "./data/historical_incidents.csv"
     chronos_model_name: str = "amazon/chronos-t5-small"

@@ -13,6 +13,7 @@ class GDELTClient:
         self.settings = get_settings()
         self.base_url = "https://api.gdeltproject.org/api/v2/doc/doc"
         self._cache: dict[str, tuple[datetime, Dict[str, float]]] = {}
+        self._rate_limited_until: datetime | None = None
 
     async def get_geopolitical_risk(self, origin: str, destination: str) -> Dict[str, float]:
         key = f"{origin.lower()}::{destination.lower()}"
@@ -22,12 +23,20 @@ class GDELTClient:
         if cached and cached[0] > now:
             return cached[1]
 
-        query = f"(\"{origin}\" OR \"{destination}\") sourcecountry:{origin}"
+        if self._rate_limited_until and self._rate_limited_until > now:
+            logger.info("GDELT cooldown active until %s, using fallback", self._rate_limited_until.isoformat())
+            result = self._fallback_result()
+            self._cache[key] = (now + timedelta(seconds=self.settings.gdelt_cache_ttl_seconds), result)
+            return result
+
+        # DOC 2.0 query: phrase search over route endpoints with explicit time window.
+        query = f"(\"{origin}\" OR \"{destination}\")"
         params = {
             "query": query,
-            "mode": "ArtList",
+            "mode": "artlist",
             "format": "json",
-            "maxrecords": 50,
+            "maxrecords": 20,
+            "timespan": "1week",
             "sort": "datedesc",
         }
 
@@ -54,14 +63,25 @@ class GDELTClient:
                 "geopolitical_risk_score": geopolitical_score,
             }
         except Exception as exc:
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if status_code == 429:
+                headers = getattr(getattr(exc, "response", None), "headers", {}) or {}
+                retry_after = headers.get("Retry-After")
+                wait_seconds = 600
+                if isinstance(retry_after, str) and retry_after.isdigit():
+                    wait_seconds = max(60, int(retry_after))
+                self._rate_limited_until = now + timedelta(seconds=wait_seconds)
             logger.warning("GDELT fallback used: %s", exc)
-            result = {
-                "negative_tone": 0.3,
-                "volume_index": 0.25,
-                "trend_index": 0.35,
-                "geopolitical_risk_score": 0.3,
-            }
+            result = self._fallback_result()
 
         expiry = now + timedelta(seconds=self.settings.gdelt_cache_ttl_seconds)
         self._cache[key] = (expiry, result)
         return result
+
+    def _fallback_result(self) -> Dict[str, float]:
+        return {
+            "negative_tone": 0.3,
+            "volume_index": 0.25,
+            "trend_index": 0.35,
+            "geopolitical_risk_score": 0.3,
+        }

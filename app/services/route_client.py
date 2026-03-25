@@ -1,3 +1,4 @@
+import math
 from typing import Dict
 
 from app.config import get_settings
@@ -20,16 +21,27 @@ class RouteClient:
         destination_lon: float,
         transport_type: str,
     ) -> Dict[str, float]:
-        if not self.settings.openrouteservice_api_key:
+        transport = (transport_type or "road").lower()
+
+        # For air and maritime shipments, road routing APIs are not representative.
+        if transport in {"air", "maritime"}:
+            return self._estimate_non_road_route(
+                origin_lat,
+                origin_lon,
+                destination_lat,
+                destination_lon,
+                transport,
+            )
+
+        api_key = (self.settings.openrouteservice_api_key or "").strip()
+        if not api_key:
             return self._default_route()
 
         profile_map = {
             "road": "driving-car",
             "rail": "driving-hgv",
-            "air": "driving-car",
-            "maritime": "driving-car",
         }
-        profile = profile_map.get(transport_type, "driving-car")
+        profile = profile_map.get(transport, "driving-car")
         url = f"{self.base_url}/{profile}"
         body = {
             "coordinates": [[origin_lon, origin_lat], [destination_lon, destination_lat]],
@@ -37,7 +49,7 @@ class RouteClient:
         }
 
         headers = {
-            "Authorization": self.settings.openrouteservice_api_key,
+            "Authorization": api_key,
             "Content-Type": "application/json",
         }
 
@@ -70,6 +82,54 @@ class RouteClient:
         except Exception as exc:
             logger.warning("Route API fallback used: %s", exc)
             return self._default_route()
+
+    def _estimate_non_road_route(
+        self,
+        origin_lat: float,
+        origin_lon: float,
+        destination_lat: float,
+        destination_lon: float,
+        transport_type: str,
+    ) -> Dict[str, float]:
+        distance_km = self._haversine_km(origin_lat, origin_lon, destination_lat, destination_lon)
+
+        # Conservative average operational speeds including handling overhead.
+        speed_kmh = 780.0 if transport_type == "air" else 32.0
+        duration_h = max(1.0, distance_km / speed_kmh)
+
+        # Maritime routes are usually more operationally complex than air corridors.
+        base_complexity = 0.38 if transport_type == "air" else 0.52
+        distance_risk = min(1.0, distance_km / 12000.0)
+        duration_risk = min(1.0, duration_h / 240.0)
+        complexity = min(1.0, base_complexity + (distance_risk * 0.2) + (duration_risk * 0.1))
+
+        return {
+            "distance_km": round(distance_km, 2),
+            "duration_hours": round(duration_h, 2),
+            "border_crossings": 1 if distance_km > 700 else 0,
+            "route_complexity": round(complexity, 4),
+            "route_risk_index": round((distance_risk + duration_risk + complexity) / 3.0, 4),
+        }
+
+    def _haversine_km(
+        self,
+        lat1: float,
+        lon1: float,
+        lat2: float,
+        lon2: float,
+    ) -> float:
+        radius_km = 6371.0
+        phi1 = math.radians(lat1)
+        phi2 = math.radians(lat2)
+        dphi = math.radians(lat2 - lat1)
+        dlambda = math.radians(lon2 - lon1)
+
+        a = (
+            math.sin(dphi / 2) ** 2
+            + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+        )
+        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+        return max(1.0, radius_km * c)
 
     def _default_route(self) -> Dict[str, float]:
         return {

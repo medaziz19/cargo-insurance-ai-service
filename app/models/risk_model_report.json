@@ -1,0 +1,125 @@
+{
+  "metrics": {
+    "accuracy": 0.61,
+    "f1": 0.7577639751552795,
+    "brier_score": 0.23685986814272858,
+    "average_precision": 0.643120896203196,
+    "roc_auc": 0.5424001681378731,
+    "decision_threshold": 0.05,
+    "validation_best_f1": 0.7381703470031545,
+    "cv_best_roc_auc": 0.5757752035409035
+  },
+  "best_params": {
+    "model__colsample_bytree": 0.8,
+    "model__learning_rate": 0.03,
+    "model__max_depth": 4,
+    "model__min_child_weight": 1,
+    "model__n_estimators": 250,
+    "model__reg_lambda": 4.0,
+    "model__subsample": 0.8
+  },
+  "decision_threshold": 0.05,
+  "split_strategy": "chronological_80_20_with_train_validation_80_20",
+  "top_feature_importance": [
+    {
+      "feature": "cat__Weather_Condition_Hurricane",
+      "importance": 0.1417139768600464
+    },
+    {
+      "feature": "cat__Weather_Condition_Storm",
+      "importance": 0.06486386060714722
+    },
+    {
+      "feature": "num__quarter",
+      "importance": 0.046363282948732376
+    },
+    {
+      "feature": "cat__Transport_Mode_Sea",
+      "importance": 0.044005803763866425
+    },
+    {
+      "feature": "cat__Transport_Mode_Air",
+      "importance": 0.03932565450668335
+    },
+    {
+      "feature": "num__Geopolitical_Risk_Score",
+      "importance": 0.03848345950245857
+    },
+    {
+      "feature": "num__weight_per_km",
+      "importance": 0.038292065262794495
+    },
+    {
+      "feature": "num__Lead_Time_Days",
+      "importance": 0.03725222125649452
+    },
+    {
+      "feature": "num__Fuel_Price_Index",
+      "importance": 0.03656751662492752
+    },
+    {
+      "feature": "num__Carrier_Reliability_Score",
+      "importance": 0.03574572131037712
+    },
+    {
+      "feature": "cat__Weather_Condition_Rain",
+      "importance": 0.03570515289902687
+    },
+    {
+      "feature": "cat__Weather_Condition_Clear",
+      "importance": 0.03552238643169403
+    },
+    {
+      "feature": "cat__Product_Category_Automotive",
+      "importance": 0.035390738397836685
+    },
+    {
+      "feature": "num__Distance_km",
+      "importance": 0.03469568118453026
+    },
+    {
+      "feature": "cat__Product_Category_Perishables",
+      "importance": 0.03453854098916054
+    },
+    {
+      "feature": "num__Weight_MT",
+      "importance": 0.03437221795320511
+    },
+    {
+      "feature": "num__month",
+      "importance": 0.03378549963235855
+    },
+    {
+      "feature": "num__distance_weight_ratio",
+      "importance": 0.0334467776119709
+    },
+    {
+      "feature": "cat__Transport_Mode_Road",
+      "importance": 0.0333779938519001
+    },
+    {
+      "feature": "num__dow",
+      "importance": 0.03309454023838043
+    },
+    {
+      "feature": "cat__Product_Category_Textiles",
+      "importance": 0.03175079822540283
+    },
+    {
+      "feature": "cat__Product_Category_Electronics",
+      "importance": 0.030161134898662567
+    },
+    {
+      "feature": "cat__Transport_Mode_Rail",
+      "importance": 0.028838418424129486
+    },
+    {
+      "feature": "cat__Weather_Condition_Fog",
+      "importance": 0.026165639981627464
+    },
+    {
+      "feature": "cat__Product_Category_Pharmaceuticals",
+      "importance": 0.016540827229619026
+    }
+  ]
+}

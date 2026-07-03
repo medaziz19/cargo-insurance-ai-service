@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 def client() -> TestClient:
     root = Path(__file__).resolve().parents[1]
     os.environ["ENABLE_CHRONOS"] = "false"
-    os.environ["HISTORICAL_DATA_PATH"] = str(root / "data" / "historical_incidents.csv")
+    os.environ["HISTORICAL_DATA_PATH"] = str(root / "data" / "global_supply_chain_risk_2026.csv")
     os.environ["MODEL_PATH"] = str(root / "app" / "models" / "risk_model.pkl")
     os.environ["OPENWEATHER_API_KEY"] = ""
     os.environ["OPENROUTESERVICE_API_KEY"] = ""
@@ -32,6 +32,8 @@ def test_health(client: TestClient) -> None:
     assert body["status"] == "ok"
     assert "model_loaded" in body
     assert "chronos_loaded" in body
+    assert "garch_loaded" in body
+    assert "forecast_model_status" in body
     assert body["data_points"] > 0
 
 

@@ -15,7 +15,9 @@ class WeatherClient:
 
     async def get_weather_risk(self, lat: float, lon: float, departure_date: date) -> Dict[str, float]:
         if not self.settings.openweather_api_key:
-            return self._default_weather()
+            result = self._default_weather()
+            logger.info("Weather API disabled (missing key), using default payload")
+            return result
 
         params = {
             "lat": lat,
@@ -45,13 +47,23 @@ class WeatherClient:
             rain_risk = min(1.0, rain_1h / 20.0)
 
             risk_index = round((temp_risk * 0.2) + (wind_risk * 0.3) + (vis_risk * 0.25) + (rain_risk * 0.25), 4)
-            return {
+            result = {
                 "temperature": temp,
                 "wind_speed": wind,
                 "visibility": visibility_m,
                 "precipitation": rain_1h,
+                "weather_condition": self._condition_from_weather(wind, visibility_m, rain_1h),
                 "weather_risk_index": risk_index,
             }
+            logger.info(
+                "Weather API success lat=%.4f lon=%.4f dep=%s condition=%s risk=%.4f",
+                lat,
+                lon,
+                departure_date.isoformat(),
+                result["weather_condition"],
+                result["weather_risk_index"],
+            )
+            return result
         except Exception as exc:
             logger.warning("Weather API fallback used: %s", exc)
             return self._default_weather()
@@ -62,5 +74,17 @@ class WeatherClient:
             "wind_speed": 5.0,
             "visibility": 9000.0,
             "precipitation": 0.0,
+            "weather_condition": "Clear",
             "weather_risk_index": 0.25,
         }
+
+    def _condition_from_weather(self, wind_speed: float, visibility_m: float, rain_1h: float) -> str:
+        if rain_1h >= 10 or wind_speed >= 18:
+            return "Hurricane"
+        if rain_1h >= 5 or wind_speed >= 12:
+            return "Storm"
+        if visibility_m < 2000:
+            return "Fog"
+        if rain_1h > 0:
+            return "Rain"
+        return "Clear"

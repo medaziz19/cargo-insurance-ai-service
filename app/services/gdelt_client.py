@@ -21,6 +21,7 @@ class GDELTClient:
 
         cached = self._cache.get(key)
         if cached and cached[0] > now:
+            logger.info("GDELT cache hit route=%s score=%.4f", key, cached[1]["geopolitical_risk_score"])
             return cached[1]
 
         if self._rate_limited_until and self._rate_limited_until > now:
@@ -30,25 +31,30 @@ class GDELTClient:
             return result
 
         # DOC 2.0 query: phrase search over route endpoints with explicit time window.
-        query = f"(\"{origin}\" OR \"{destination}\")"
-        params = {
-            "query": query,
-            "mode": "artlist",
-            "format": "json",
-            "maxrecords": 20,
-            "timespan": "1week",
-            "sort": "datedesc",
-        }
+        # Query fallback strategy based on DOC API guidance:
+        # 1) precise phrase OR query over 1 week window
+        # 2) broader keyword query over 3 days with smaller record count
+        query_variants = [
+            {
+                "query": f"(\"{origin}\" OR \"{destination}\")",
+                "mode": "artlist",
+                "format": "json",
+                "maxrecords": 20,
+                "timespan": "1week",
+                "sort": "datedesc",
+            },
+            {
+                "query": f"({origin} OR {destination})",
+                "mode": "artlist",
+                "format": "json",
+                "maxrecords": 10,
+                "timespan": "3days",
+                "sort": "datedesc",
+            },
+        ]
 
         try:
-            data = await request_json_with_retry(
-                "GET",
-                self.base_url,
-                timeout_seconds=self.settings.external_api_timeout_seconds,
-                retries=self.settings.external_api_retries,
-                backoff_seconds=self.settings.external_api_backoff_seconds,
-                params=params,
-            )
+            data = await self._request_with_query_fallback(query_variants)
 
             articles = data.get("articles", [])
             volume = len(articles)
@@ -62,6 +68,12 @@ class GDELTClient:
                 "trend_index": trend_proxy,
                 "geopolitical_risk_score": geopolitical_score,
             }
+            logger.info(
+                "GDELT API success route=%s articles=%s score=%.4f",
+                key,
+                volume,
+                result["geopolitical_risk_score"],
+            )
         except Exception as exc:
             status_code = getattr(getattr(exc, "response", None), "status_code", None)
             if status_code == 429:
@@ -77,6 +89,28 @@ class GDELTClient:
         expiry = now + timedelta(seconds=self.settings.gdelt_cache_ttl_seconds)
         self._cache[key] = (expiry, result)
         return result
+
+    async def _request_with_query_fallback(self, query_variants: list[Dict[str, str | int]]) -> Dict[str, object]:
+        last_error: Exception | None = None
+
+        for params in query_variants:
+            try:
+                data = await request_json_with_retry(
+                    "GET",
+                    self.base_url,
+                    timeout_seconds=self.settings.external_api_timeout_seconds,
+                    retries=self.settings.external_api_retries,
+                    backoff_seconds=self.settings.external_api_backoff_seconds,
+                    params=params,
+                )
+                return data
+            except Exception as exc:
+                last_error = exc
+                continue
+
+        if last_error is not None:
+            raise last_error
+        raise RuntimeError("GDELT query fallback failed without explicit error")
 
     def _fallback_result(self) -> Dict[str, float]:
         return {

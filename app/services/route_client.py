@@ -25,17 +25,27 @@ class RouteClient:
 
         # For air and maritime shipments, road routing APIs are not representative.
         if transport in {"air", "maritime"}:
-            return self._estimate_non_road_route(
+            result = self._estimate_non_road_route(
                 origin_lat,
                 origin_lon,
                 destination_lat,
                 destination_lon,
                 transport,
             )
+            logger.info(
+                "Route risk estimated (non-road) transport=%s distance_km=%.2f duration_h=%.2f risk=%.4f",
+                transport,
+                result["distance_km"],
+                result["duration_hours"],
+                result["route_risk_index"],
+            )
+            return result
 
         api_key = (self.settings.openrouteservice_api_key or "").strip()
         if not api_key:
-            return self._default_route()
+            result = self._default_route()
+            logger.info("Route API disabled (missing key), using default payload")
+            return result
 
         profile_map = {
             "road": "driving-car",
@@ -72,13 +82,21 @@ class RouteClient:
             duration_risk = min(1.0, duration_h / 240.0)
             complexity = min(1.0, (distance_risk * 0.6) + (duration_risk * 0.4))
 
-            return {
+            result = {
                 "distance_km": round(distance_km, 2),
                 "duration_hours": round(duration_h, 2),
                 "border_crossings": 1 if distance_km > 700 else 0,
                 "route_complexity": round(complexity, 4),
                 "route_risk_index": round((distance_risk + duration_risk + complexity) / 3.0, 4),
             }
+            logger.info(
+                "Route API success transport=%s distance_km=%.2f duration_h=%.2f risk=%.4f",
+                transport,
+                result["distance_km"],
+                result["duration_hours"],
+                result["route_risk_index"],
+            )
+            return result
         except Exception as exc:
             logger.warning("Route API fallback used: %s", exc)
             return self._default_route()

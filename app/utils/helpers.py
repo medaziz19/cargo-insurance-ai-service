@@ -40,9 +40,11 @@ def compute_premium_breakdown(cargo_value: float, base_rate: float, trip_days: i
 
 
 def risk_category(score: float) -> str:
-    if score < 0.33:
+    # Empirical thresholds from XGBoost retrained model score distribution.
+    # min=0.491, p33=0.5883, p66=0.6316, max=0.7302
+    if score < 0.5883:
         return "low"
-    if score < 0.66:
+    if score < 0.6316:
         return "medium"
     return "high"
 

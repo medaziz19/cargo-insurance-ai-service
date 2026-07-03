@@ -1,0 +1,172 @@
+{
+  "generated_at": "2026-05-14T18:03:57+00:00",
+  "data_path": "data\\global_supply_chain_risk_2026.csv",
+  "horizon_days": 14,
+  "windows": 2,
+  "monte_carlo_scenarios": 1000,
+  "chronos_requested": true,
+  "chronos_model_name": "amazon/chronos-2",
+  "chronos_loaded": true,
+  "chronos_pipeline": "chronos2",
+  "garch_loaded": true,
+  "quality_label": "baseline_like",
+  "summary": {
+    "chronos_garch": {
+      "mae": 1.8064558846609933,
+      "rmse": 2.1149367436331223,
+      "bias": -0.12236908503941128
+    },
+    "baselines": {
+      "fallback_formula": {
+        "mae": 1.839835164835165,
+        "rmse": 2.146484444633292,
+        "bias": 0.10576923076923125
+      },
+      "last14_mean": {
+        "mae": 1.8418367346938775,
+        "rmse": 2.1374792095397703,
+        "bias": 0.2500000000000004
+      },
+      "last30_mean": {
+        "mae": 1.8547619047619046,
+        "rmse": 2.1452234940003976,
+        "bias": 0.3404761904761905
+      },
+      "last_value": {
+        "mae": 2.428571428571429,
+        "rmse": 2.9583117525569254,
+        "bias": -1.642857142857143
+      }
+    },
+    "best_baseline": {
+      "name": "fallback_formula",
+      "mae": 1.839835164835165,
+      "rmse": 2.146484444633292,
+      "bias": 0.10576923076923125
+    },
+    "interval_coverage_90": 0.9642857142857143,
+    "monte_carlo_valid": true
+  },
+  "windows_detail": [
+    {
+      "train_end_date": "2024-12-30",
+      "test_start_date": "2024-12-31",
+      "test_end_date": "2025-01-13",
+      "actual_total": 59.0,
+      "forecast_total": 54.56739044189453,
+      "forecast_total_error": -4.432609558105469,
+      "point_metrics": {
+        "chronos_garch": {
+          "mae": 1.9499054636274065,
+          "rmse": 2.1773368223011347,
+          "bias": -0.3166149684361049,
+          "mape_like": 0.6780380876291366
+        },
+        "fallback_formula": {
+          "mae": 1.9631083202511772,
+          "rmse": 2.18544603572714,
+          "bias": -0.30219780219780185,
+          "mape_like": 0.6878821858413696
+        },
+        "last14_mean": {
+          "mae": 1.9489795918367345,
+          "rmse": 2.145236773954458,
+          "bias": -0.07142857142857105,
+          "mape_like": 0.7167152575315842
+        },
+        "last30_mean": {
+          "mae": 1.9666666666666666,
+          "rmse": 2.1446870493576773,
+          "bias": 0.05238095238095232,
+          "mape_like": 0.7424036281179138
+        },
+        "last_value": {
+          "mae": 3.2142857142857144,
+          "rmse": 3.863750953228149,
+          "bias": -3.2142857142857144,
+          "mape_like": 0.6598639455782312
+        }
+      },
+      "interval_coverage_90": 1.0,
+      "actual_residual_std": 2.1541937237654856,
+      "actual_holdout_std": 2.1440472885433763,
+      "forecast_vol_mean": 2.1346222479732035,
+      "monte_carlo": {
+        "scenarios": 1000,
+        "var_90": 64.66935011031613,
+        "var_95": 67.68512460936105,
+        "var_99": 74.26611373363885,
+        "expected_shortfall_95": 71.66354338517068,
+        "extreme_probability": 0.026,
+        "percentiles": {
+          "5": 41.955728072063245,
+          "25": 49.51661594745855,
+          "50": 54.64756758614952,
+          "75": 59.802045377376004,
+          "95": 67.68512460936105
+        }
+      },
+      "monte_carlo_valid": true
+    },
+    {
+      "train_end_date": "2025-12-17",
+      "test_start_date": "2025-12-18",
+      "test_end_date": "2025-12-31",
+      "actual_total": 57.0,
+      "forecast_total": 58.00627517700195,
+      "forecast_total_error": 1.0062751770019531,
+      "point_metrics": {
+        "chronos_garch": {
+          "mae": 1.66300630569458,
+          "rmse": 2.0525366649651104,
+          "bias": 0.07187679835728236,
+          "mape_like": 0.7866202643939426
+        },
+        "fallback_formula": {
+          "mae": 1.7165620094191525,
+          "rmse": 2.107522853539444,
+          "bias": 0.5137362637362644,
+          "mape_like": 0.8761347835837633
+        },
+        "last14_mean": {
+          "mae": 1.7346938775510203,
+          "rmse": 2.129721645125082,
+          "bias": 0.5714285714285718,
+          "mape_like": 0.8895165208940721
+        },
+        "last30_mean": {
+          "mae": 1.7428571428571427,
+          "rmse": 2.1457599386431174,
+          "bias": 0.6285714285714287,
+          "mape_like": 0.901343537414966
+        },
+        "last_value": {
+          "mae": 1.6428571428571428,
+          "rmse": 2.052872551885702,
+          "bias": -0.07142857142857142,
+          "mape_like": 0.7564625850340138
+        }
+      },
+      "interval_coverage_90": 0.9285714285714286,
+      "actual_residual_std": 2.0512777693145328,
+      "actual_holdout_std": 2.0516295166207246,
+      "forecast_vol_mean": 2.079323789356899,
+      "monte_carlo": {
+        "scenarios": 1000,
+        "var_90": 67.8465385197233,
+        "var_95": 70.75126818433965,
+        "var_99": 77.19469317421255,
+        "expected_shortfall_95": 74.62596440639643,
+        "extreme_probability": 0.062,
+        "percentiles": {
+          "5": 45.500562096016615,
+          "25": 52.88333246837975,
+          "50": 57.98181715995399,
+          "75": 63.01725384907184,
+          "95": 70.75126818433965
+        }
+      },
+      "monte_carlo_valid": true
+    }
+  ]
+}

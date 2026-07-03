@@ -15,7 +15,9 @@ class RiskPredictor:
     def __init__(self) -> None:
         self.settings = get_settings()
         self.model = None
+        self.preprocessor = None
         self.model_loaded = False
+        self.model_type = "fallback"
 
     def load_model(self) -> None:
         model_path = Path(self.settings.model_path)
@@ -27,6 +29,15 @@ class RiskPredictor:
 
         with open(model_path, "rb") as file:
             self.model = pickle.load(file)
+        if isinstance(self.model, dict):
+            self.preprocessor = self.model.get("preprocessor")
+            classifier = self.model.get("classifier")
+            if classifier is None:
+                classifier = self.model.get("model")
+            self.model = classifier
+            self.model_type = str(self.model.__class__.__name__).lower() if self.model is not None else "fallback"
+        else:
+            self.model_type = str(self.model.__class__.__name__).lower()
         self.model_loaded = True
         logger.info("Risk model loaded from %s", model_path)
 
@@ -35,7 +46,18 @@ class RiskPredictor:
             return self._fallback_score(features)
 
         input_df = pd.DataFrame([features])
-        value = float(self.model.predict(input_df)[0])
+        if self.preprocessor is not None:
+            input_x = self.preprocessor.transform(input_df)
+        else:
+            input_x = input_df
+
+        if hasattr(self.model, "predict_proba"):
+            proba = self.model.predict_proba(input_x)
+            if proba.ndim == 2 and proba.shape[1] > 1:
+                return clamp(float(proba[0][1]), 0.0, 1.0)
+            return clamp(float(proba[0][0]), 0.0, 1.0)
+
+        value = float(self.model.predict(input_x)[0])
         return clamp(value, 0.0, 1.0)
 
     def _fallback_score(self, features: Dict[str, float | str]) -> float:

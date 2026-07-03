@@ -8,10 +8,10 @@ Designed to integrate directly with a NestJS backend and Flutter mobile/web clie
 - `POST /forecast-risk` for horizon forecasts and probabilistic scenario analysis.
 - `GET /health` for service readiness checks.
 - XGBoost model for point risk prediction.
-- Chronos-2 (`amazon/chronos-t5-small`) forecasting (with fallback statistical forecast).
+- Chronos-2 (`amazon/chronos-2`) forecasting (with fallback statistical forecast).
 - GARCH(1,1) volatility modeling using Chronos residuals.
 - Monte Carlo simulation for VaR, ES, and tail risk.
-- Async external clients: GDELT, OpenWeatherMap, OpenRouteService with resilient fallbacks.
+- Async external clients: GDELT, Serper.dev, OpenWeatherMap, OpenRouteService with resilient fallbacks.
 
 ## Project Structure
 - `app/main.py`: FastAPI app and endpoints.
@@ -20,7 +20,7 @@ Designed to integrate directly with a NestJS backend and Flutter mobile/web clie
 - `app/services/*.py`: External API clients.
 - `app/features/*.py`: Feature engineering and risk indicators.
 - `scripts/train_xgboost.py`: Initial model training pipeline.
-- `data/historical_incidents.csv`: Synthetic sample historical dataset.
+- `data/global_supply_chain_risk_2026.csv`: Supply-chain disruption dataset used for training and historical runtime context.
 
 ## Environment Variables
 Copy `.env.example` to `.env` and set values:
@@ -30,9 +30,11 @@ PORT=8000
 BASE_RATE=0.02
 OPENWEATHER_API_KEY=
 OPENROUTESERVICE_API_KEY=
+SERPER_API_KEY=
 MODEL_PATH=./app/models/risk_model.pkl
-HISTORICAL_DATA_PATH=./data/historical_incidents.csv
-CHRONOS_MODEL_NAME=amazon/chronos-t5-small
+HISTORICAL_DATA_PATH=./data/global_supply_chain_risk_2026.csv
+CHRONOS_MODEL_NAME=amazon/chronos-2
+CHRONOS_LOCAL_FILES_ONLY=false
 MONTE_CARLO_SCENARIOS=10000
 EXTERNAL_API_TIMEOUT_SECONDS=10
 EXTERNAL_API_RETRIES=2
@@ -40,14 +42,17 @@ EXTERNAL_API_BACKOFF_SECONDS=0.5
 ENABLE_CHRONOS=true
 ```
 
+`SERPER_API_KEY` is used only to enrich the dashboard with live article titles and snippets. GDELT remains the source of the risk score and recommendation logic.
+
 ## Local Setup
 1. Create/activate venv.
 2. Install deps:
    - `pip install -r requirements.txt`
 3. Train initial model:
-   - `python scripts/train_xgboost.py`
+   - `.\.venv\Scripts\python.exe scripts\train_xgboost.py`
 4. Run API:
-   - `uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`
+   - `.\scripts\run_dev.ps1`
+   - Or directly: `.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`
 
 Swagger docs:
 - `http://localhost:8000/docs`
